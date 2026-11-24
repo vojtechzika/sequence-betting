@@ -43,7 +43,7 @@ pkgs_attach <- c(
   # Bayesian modelling
   "rstan",
   # Figures
-  "ggplot2", "ggdist", "patchwork", "scales",
+  "ggplot2", "ggdist", "patchwork", "scales", "grDevices",
   # Utilities
   "parallel"
 )

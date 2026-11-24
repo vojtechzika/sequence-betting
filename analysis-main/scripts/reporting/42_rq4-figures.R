@@ -20,6 +20,7 @@
 #
 # OUTPUT
 #   data/output/figures/rq4-<tr>-full-sequences-forest.png
+#   data/output/figures/rq4-<tr>-full-sequences-forest.pdf       (vector copy of the forest plot)
 #   data/output/figures/rq4-full-participants-distribution.png   (both treatments, side by side)
 #   data/output/csv/rq4-<tr>-full-forest-data.csv
 #
@@ -134,8 +135,13 @@ rq4_figures <- function(cfg) {
 
     max_n <- max(dt[, .(n = uniqueN(sequence)), by = panel]$n)
     f_forest <- file.path(path_fig, paste0(stem, "-sequences-forest.png"))
-    ggsave(f_forest, p_forest, width = 9, height = max(4, max_n * 0.25 + 1.6), dpi = 300)
+    h_forest <- max(4, max_n * 0.25 + 1.6)
+    ggsave(f_forest, p_forest, width = 9, height = h_forest, dpi = 300)
     msg("Saved: ", f_forest)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    f_forest_pdf <- sub("\\.png$", ".pdf", f_forest)
+    ggsave(f_forest_pdf, p_forest, width = 9, height = h_forest, device = cairo_pdf)
+    msg("Saved: ", f_forest_pdf)
   }
 
   # ---- Participant distribution, both treatments in one plot ----

@@ -32,6 +32,7 @@
 #
 # OUTPUT (data/output/figures/)
 #   betting-side-scatter-mirror-<tr>-<sample>.png
+#   betting-side-scatter-mirror-<tr>-<sample>.pdf   (vector copy)
 #
 # NOTES
 #   - ggrepel is used for the labels if installed
@@ -262,6 +263,10 @@ mirror_plot_one <- function(cfg, tr, tag, quiet = TRUE) {
   out_file <- file.path(path_fig, paste0("betting-side-scatter-mirror-", tr, "-", tag, ".png"))
   ggsave(out_file, p, width = 10, height = 5, dpi = 300)
   msg("Saved: ", out_file)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  out_pdf <- sub("\\.png$", ".pdf", out_file)
+  ggsave(out_pdf, p, width = 10, height = 5, device = cairo_pdf)
+  msg("Saved: ", out_pdf)
   
   invisible(out_file)
 }

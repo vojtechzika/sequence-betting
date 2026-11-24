@@ -467,20 +467,33 @@ r_robustness <- function(cfg) {
   }))
   pts[, group := factor(group, levels = c("consistent", "inconsistent"),
                         labels = c("Consistent", "Inconsistent"))]
-  pts[, panel := factor(treat, levels = sty$treat, labels = sty$type)]
+  # Panel titles, treatment colours (dark for consistent, light for inconsistent participants),
+  # and direct labels of the two groups, as in the other figures of the reporting stage
+  pts[, panel := factor(treat, levels = sty$treat, labels = paste0(sty$type, " treatment"))]
+  pts[, col := fifelse(group == "Consistent",
+                       sty$colour[match(treat, sty$treat)],
+                       sty$colour_light[match(treat, sty$treat)])]
+  grp_lab <- pts[, .(n = .N, col = col[1]), by = .(panel, group)]
+  grp_lab[, `:=`(text = paste0(group, ", n = ", n),
+                 vj   = fifelse(group == "Consistent", 1.6, 3.2))]
   
-  g_h <- ggplot(pts, aes(r_prim, r_hier, colour = group)) +
-    geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey50") +
-    geom_point(alpha = 0.7, size = 1.8) +
+  g_h <- ggplot(pts, aes(r_prim, r_hier)) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey60", linewidth = 0.4) +
+    geom_point(aes(colour = col), alpha = 0.8, size = 1.8) +
+    geom_text(data = grp_lab, aes(x = -Inf, y = Inf, label = text, colour = col, vjust = vj),
+              inherit.aes = FALSE, hjust = -0.05, size = 3) +
+    scale_colour_identity() +
+    scale_x_continuous(name = expression(italic(r)[i] ~ "(primary model)")) +
+    scale_y_continuous(name = expression(italic(r)[i] ~ "(hierarchical model)")) +
     facet_wrap(~ panel) +
-    scale_colour_manual(values = c("Consistent" = "grey20", "Inconsistent" = "#E08214")) +
-    labs(x = "Posterior mean of r (primary model)",
-         y = "Posterior mean of r (hierarchical model)", colour = NULL) +
-    theme_minimal(base_size = 11) +
-    theme(legend.position = "bottom", panel.grid.minor = element_blank())
+    theme_classic(base_size = 11) +
+    theme(strip.background = element_blank(),
+          strip.text = element_text(size = 11, face = "bold", hjust = 0),
+          axis.title = element_text(size = 10),
+          panel.grid.major = element_line(colour = "grey92", linewidth = 0.3))
   
   f_h <- file.path(path_fig, "r-hierarchical-vs-primary.png")
-  ggsave(f_h, g_h, width = 7, height = 3.6, dpi = 300)
+  ggsave(f_h, g_h, width = 10, height = 3.6, dpi = 300)
   msg("Saved: ", f_h)
   
   # ---- Figure: both estimates by treatment ----
