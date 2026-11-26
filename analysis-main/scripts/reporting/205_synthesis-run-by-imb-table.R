@@ -64,7 +64,7 @@ run_by_imb_table <- function(cfg) {
     "% Source: synthesis-<m25|m19>-joint-run-slope-participants.csv, synthesis-<m25|m19>-joint-imb-slope-participants.csv",
     "% Produced by: 205_synthesis-run-by-imb-table.R",
     "\\begin{table}[h]", "\t\\centering", "\t\\footnotesize", "\t\\begin{tabular}{lrrr|rrr}", "\t\t\\toprule",
-    "\t\t\t& \\multicolumn{3}{c|}{FN Treatment} & \\multicolumn{3}{c}{FP Treatment} \\\\",
+    "\t\t\t& \\multicolumn{3}{c|}{FN} & \\multicolumn{3}{c}{FP} \\\\",
     "\t\t\t\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
     "\t\t\tImbalance class & $n$ & Median run slope & Against the run & $n$ & Median run slope & Against the run \\\\",
     "\t\t\t\\midrule", body,

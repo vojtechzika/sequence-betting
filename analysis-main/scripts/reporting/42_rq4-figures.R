@@ -19,7 +19,7 @@
 #   rq4-<tr>-full-model-summary.csv          (baseline hbar)
 #
 # OUTPUT
-#   data/output/figures/rq4-<tr>-full-sequences-forest.png
+#   data/output/figures/rq4-<tr>-full-sequences-forest.png  (+ .pdf vector copy)
 #   data/output/figures/rq4-<tr>-full-sequences-forest.pdf       (vector copy of the forest plot)
 #   data/output/figures/rq4-full-participants-distribution.png   (both treatments, side by side)
 #   data/output/csv/rq4-<tr>-full-forest-data.csv
@@ -181,6 +181,9 @@ rq4_figures <- function(cfg) {
   f_dist <- file.path(path_fig, paste0("rq4-", sample, "-participants-distribution.png"))
   ggsave(f_dist, p_dist, width = 9, height = 2.8, dpi = 300)
   msg("Saved: ", f_dist)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_dist), p_dist, width = 9, height = 2.8, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_dist))
 
   invisible(TRUE)
 }

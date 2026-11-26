@@ -20,7 +20,7 @@
 #   rq3-<tr>-<sample>-model-summary.csv     (grand mean welfare loss)
 #
 # OUTPUT
-#   data/output/figures/rq3-<tr>-<sample>-sequences-forest.png
+#   data/output/figures/rq3-<tr>-<sample>-sequences-forest.png  (+ .pdf vector copy)
 #   data/output/figures/rq3-<tr>-<sample>-participants-raincloud.png
 #   data/output/csv/rq3-<tr>-<sample>-forest-data.csv
 #
@@ -122,6 +122,9 @@ rq3_figures <- function(cfg) {
     f_forest <- file.path(path_fig, paste0(stem, "-sequences-forest.png"))
     ggsave(f_forest, p, width = 7, height = 14, dpi = 300)
     msg("Saved: ", f_forest)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_forest), p, width = 7, height = 14, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_forest))
 
     # ---- Participant raincloud ----
     density_arg <- if (utils::packageVersion("ggdist") >= "3.3.0") {
@@ -173,6 +176,9 @@ rq3_figures <- function(cfg) {
     f_rain <- file.path(path_fig, paste0(stem, "-participants-raincloud.png"))
     ggsave(f_rain, p, width = 8, height = if (has_bet) 3.4 else 3, dpi = 300)
     msg("Saved: ", f_rain)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_rain), p, width = 8, height = if (has_bet) 3.4 else 3, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_rain))
 
     invisible(NULL)
   }

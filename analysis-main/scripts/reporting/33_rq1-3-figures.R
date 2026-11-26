@@ -47,7 +47,7 @@
 #                                            grand_mean_a, grand_mean_c)
 #
 # OUTPUT
-#   data/output/figures/rq1-3-<tr>-confirmatory-sequences-forest.png
+#   data/output/figures/rq1-3-<tr>-confirmatory-sequences-forest.png  (+ .pdf vector copy)
 #   data/output/figures/rq1-3-<tr>-confirmatory-sequences-scatter.png
 #   data/output/figures/rq1-3-participants-distribution.png
 #   data/output/csv/rq1-3-<tr>-confirmatory-scatter-trend.csv
@@ -240,7 +240,7 @@ rq1_3_figures <- function(cfg) {
               plot.margin = margin(4, 8, 4, 4))
       if (show_y) {
         p + scale_y_discrete(limits = seq_levels) +
-          theme(axis.text.y = element_text(family = "mono", face = "bold", size = 7, hjust = 1,
+          theme(axis.text.y = element_text(family = "mono", face = "bold", size = 8.4, hjust = 1,
                                            colour = "black", margin = margin(r = 2)))
       } else p + theme(axis.text.y = element_blank())
     }
@@ -266,8 +266,11 @@ rq1_3_figures <- function(cfg) {
                          heights = unit(c(1, 0.06), c("null", "npc")))
     stem <- paste0("rq1-3-", tr, "-", sample)
     f_forest <- file.path(path_fig, paste0(stem, "-sequences-forest.png"))
-    ggsave(f_forest, plot = final, width = 17, height = 18, dpi = 300)
+    ggsave(f_forest, plot = final, width = 17, height = 21.6, dpi = 300)
     msg("Saved: ", f_forest)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_forest), plot = final, width = 17, height = 21.6, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_forest))
 
     # ---- Scatter companion: deviations from the grand means against loss rank ----
     sc <- scatter_data(rq1, rq2, seq_order)
@@ -303,6 +306,9 @@ rq1_3_figures <- function(cfg) {
     f_sc <- file.path(path_fig, paste0(stem, "-sequences-scatter.png"))
     ggsave(f_sc, ps, width = 20, height = 10, units = "cm", dpi = 300)
     msg("Saved: ", f_sc)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_sc), ps, width = 20, height = 10, units = "cm", device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_sc))
   }
 
   # ============================================================
@@ -375,9 +381,9 @@ rq1_3_figures <- function(cfg) {
         scale_y_continuous(name = "Density", expand = expansion(mult = c(0, 0.25))) +
         coord_cartesian(xlim = s$lim) +
         facet_grid(sample ~ ., switch = "y",
-                   labeller = as_labeller(c("FN, full" = "FN Full",
-                                            "FN, confirmatory" = "FN Confirmatory",
-                                            "FP, full" = "FP Full"))) +
+                   labeller = as_labeller(c("FN, full" = "FN",
+                                            "FN, confirmatory" = "FN Consistent",
+                                            "FP, full" = "FP"))) +
         theme_classic(base_size = 11) +
         theme(strip.placement = "outside", strip.background = element_blank(),
               strip.text.y.left = if (first) element_text(angle = 90, hjust = 0.5, size = 10)
@@ -404,6 +410,9 @@ rq1_3_figures <- function(cfg) {
     f <- file.path(path_fig, "rq1-3-participants-distribution.png")
     ggsave(f, fig, width = 13, height = 7.5, dpi = 300)
     msg("Saved: ", f)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f), fig, width = 13, height = 7.5, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f))
   }
 
   # ============================================================
@@ -540,8 +549,8 @@ rq1_3_figures <- function(cfg) {
       scale_y_continuous(name = "Share of bets", labels = percent_format(accuracy = 1),
                          expand = expansion(mult = c(0, 0.15))) +
       facet_grid(group ~ sample, switch = "y",
-                 labeller = labeller(sample = c("FN, confirmatory" = "FN Confirmatory",
-                                                "FN, full" = "FN Full", "FP, full" = "FP Full"))) +
+                 labeller = labeller(sample = c("FN, confirmatory" = "FN Consistent",
+                                                "FN, full" = "FN", "FP, full" = "FP"))) +
       theme_classic(base_size = 11) +
       theme(strip.placement = "outside", strip.background = element_blank(),
             strip.text.y.left = element_text(angle = 90, hjust = 0.5, size = 10),
@@ -549,6 +558,9 @@ rq1_3_figures <- function(cfg) {
     f_png <- file.path(path_fig, "rq1-3-pure-stakes.png")
     ggsave(f_png, g, width = 13, height = 6.5, dpi = 300)
     msg("Saved: ", f_png)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_png), g, width = 13, height = 6.5, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_png))
   }
 
   for (tr in tr_vec) {

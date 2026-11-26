@@ -65,7 +65,7 @@ sequence_deviations_table <- function(cfg) {
     head <- paste(
       "\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.105\\textwidth}*{4}{>{\\centering\\arraybackslash}p{0.2055\\textwidth}}@{}}",
       paste0("\\caption{Deviations of the sequence-level estimates from the grand mean, ", style$type[k], " treatment. The deviation $\\Delta_s$ is the posterior median of the difference between the estimate of sequence $s$ and the grand mean of the same posterior draw, in percentage points, with the 95\\% credible interval, for the bet probability (RQ1), the staking deviation (RQ2), the welfare loss (RQ3), and the \\textit{Heads} probability (RQ4). Intervals that exclude zero are set in bold. ",
-             if (k == 1L) "RQ1 to RQ3 use the confirmatory sample and RQ4 the full sample. " else "All estimates use the full sample. ",
+             if (k == 1L) "RQ1 to RQ3 are estimated on FN Consistent and RQ4 on FN. " else "All estimates use all participants of FP. ",
              "The grand means are given in Table~\\ref{Tab:sequence-estimates-", lab, "}. The sequences are ordered with H before T.}"),
       paste0("\\label{Tab:sequence-deviations-", lab, "} \\\\"),
       "\\toprule", header, "\\midrule", "\\endfirsthead",

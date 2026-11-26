@@ -13,7 +13,7 @@
 #   path_der/master-sequences.csv
 #
 # OUTPUT
-#   data/output/figures/behavior-stakes-by-sequence.png
+#   data/output/figures/behavior-stakes-by-sequence.png  (+ .pdf vector copy)
 #
 # NOTES
 #   - Treatment labels and colours: _reporting-style.R
@@ -95,6 +95,9 @@ behavior_stakes_by_sequence <- function(cfg) {
   f_out <- file.path(path_fig, "behavior-stakes-by-sequence.png")
   ggsave(f_out, final, width = 12, height = 14, dpi = 300)
   msg("Saved: ", f_out)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_out), final, width = 12, height = 14, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_out))
   
   invisible(TRUE)
 }

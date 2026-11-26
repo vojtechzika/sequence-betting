@@ -20,7 +20,7 @@
 #   rq1-<tr>-<sample>-model-summary.csv     (grand mean betting probability)
 #
 # OUTPUT
-#   data/output/figures/rq1-<tr>-<sample>-sequences-forest.png
+#   data/output/figures/rq1-<tr>-<sample>-sequences-forest.png  (+ .pdf vector copy)
 #   data/output/figures/rq1-<tr>-<sample>-participants-raincloud.png
 #   data/output/csv/rq1-<tr>-<sample>-forest-data.csv
 #
@@ -123,6 +123,9 @@ rq1_figures <- function(cfg) {
     f_forest <- file.path(path_fig, paste0(stem, "-sequences-forest.png"))
     ggsave(f_forest, p, width = 7, height = 14, dpi = 300)
     msg("Saved: ", f_forest)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_forest), p, width = 7, height = 14, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_forest))
     
     # ---- Participant raincloud ----
     # The betting probability lies in [0, 1]; the density is corrected for
@@ -158,6 +161,9 @@ rq1_figures <- function(cfg) {
     f_rain <- file.path(path_fig, paste0(stem, "-participants-raincloud.png"))
     ggsave(f_rain, p, width = 8, height = 3, dpi = 300)
     msg("Saved: ", f_rain)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_rain), p, width = 8, height = 3, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_rain))
     
     invisible(NULL)
   }

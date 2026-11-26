@@ -69,7 +69,7 @@ sequence_estimates_table <- function(cfg) {
     head <- paste(
       "\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.105\\textwidth}*{4}{>{\\centering\\arraybackslash}p{0.2055\\textwidth}}@{}}",
       paste0("\\caption{Sequence-level estimates, ", style$type[k], " treatment. Posterior mean with 95\\% credible interval of the bet probability (RQ1), the staking deviation (RQ2), the welfare loss (RQ3), and the \\textit{Heads} probability (RQ4) for each sequence. ",
-             if (k == 1L) "RQ1 to RQ3 use the confirmatory sample and RQ4 the full sample. " else "All estimates use the full sample. ",
+             if (k == 1L) "RQ1 to RQ3 are estimated on FN Consistent and RQ4 on FN. " else "All estimates use all participants of FP. ",
              "The first row gives the grand mean of RQ1 to RQ3 and the baseline Heads probability $\\bar h$ of RQ4. The sequences are ordered with H before T.}"),
       paste0("\\label{Tab:sequence-estimates-", lab, "} \\\\"),
       "\\toprule",

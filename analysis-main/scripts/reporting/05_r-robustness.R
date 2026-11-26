@@ -59,7 +59,7 @@
 #   models/mpl-hierarchical/scored-<tr>.csv, scored-<tr>-consistent.csv,
 #   r-draws-<tr>.rds, r-draws-<tr>-consistent.rds
 #       -- posterior means and draws of r_i of the hierarchical model, fitted
-#          to the full treatment sample and to its consistent participants
+#          to all participants of the treatment and to its consistent participants
 #          (02_mpl-stan-hierarchical.R)
 #   models/<selected "mpl" folder>/r-draws-<tr>.rds
 #       -- draws of r_i of the primary model (01_mpl-stan-bernoulli.R)
@@ -495,6 +495,9 @@ r_robustness <- function(cfg) {
   f_h <- file.path(path_fig, "r-hierarchical-vs-primary.png")
   ggsave(f_h, g_h, width = 10, height = 3.6, dpi = 300)
   msg("Saved: ", f_h)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_h), g_h, width = 10, height = 3.6, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_h))
   
   # ---- Figure: both estimates by treatment ----
   pd <- dt[fit %in% treatments]
@@ -533,6 +536,9 @@ r_robustness <- function(cfg) {
   f_fig <- file.path(path_fig, "r-switching-point-vs-bayes.png")
   ggsave(f_fig, g, width = 7, height = 3.6, dpi = 300)
   msg("Saved: ", f_fig)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_fig), g, width = 7, height = 3.6, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_fig))
   
   invisible(res)
 }

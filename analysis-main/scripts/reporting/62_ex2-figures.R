@@ -17,7 +17,7 @@
 #   ex2-<tr>-full-summary.csv
 #
 # OUTPUT
-#   data/output/figures/ex2-slopes-forest.png
+#   data/output/figures/ex2-slopes-forest.png  (+ .pdf vector copy)
 #   data/output/csv/ex2-slopes-forest-data.csv   plotted slopes
 #
 # NOTES
@@ -68,6 +68,9 @@ ex2_figures <- function(cfg) {
   f_fig <- file.path(path_fig, "ex2-slopes-forest.png")
   ggsave(f_fig, p, width = 7.5, height = 3.2, dpi = 300)
   msg("Saved: ", f_fig)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_fig), p, width = 7.5, height = 3.2, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_fig))
 
   invisible(TRUE)
 }

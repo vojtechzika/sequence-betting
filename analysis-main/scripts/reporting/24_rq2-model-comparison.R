@@ -62,7 +62,7 @@
 #   rq2-model-comparison-<tr>-<sample>-raw-bootstrap.csv  raw statistics with
 #       participant-clustered bootstrap intervals
 #   rq2-model-comparison-<tr>-<sample>-summary.csv     one row per model
-#   rq2-model-comparison-<tr>-<sample>-raw-vs-model.png
+#   rq2-model-comparison-<tr>-<sample>-raw-vs-model.png  (+ .pdf vector copy)
 #       raw against model estimates, one panel per model
 #
 # NOTES
@@ -289,6 +289,9 @@ rq2_model_comparison <- function(cfg) {
     f_fig <- file.path(path_fig, paste0("rq2-model-comparison-", sfx, "-raw-vs-model.png"))
     ggsave(f_fig, p, width = 3.4 * nrow(avail) + 0.6, height = 4, dpi = 300)
     msg("Saved: ", f_fig)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_fig), p, width = 3.4 * nrow(avail) + 0.6, height = 4, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_fig))
 
     invisible(NULL)
   }

@@ -12,7 +12,7 @@
 #   path_src/participants.csv         sex
 #
 # OUTPUT (data/output/figures/)
-#   r-distribution-consistent.png        consistent participants, pooled over sex
+#   r-distribution-consistent.png        consistent participants, pooled over sex  (+ .pdf vector copy)
 #   r-distribution-consistent-sex.png    consistent participants, by sex
 #   r-distribution-by-consistency.png    consistent and inconsistent participants,
 #                                        pooled over sex
@@ -173,6 +173,9 @@ r_distribution <- function(cfg) {
     f_png <- file.path(path_fig, f_name)
     ggsave(f_png, fig, width = 5 * nrow(style), height = height, dpi = 300)
     msg("Saved: ", f_png)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_png), fig, width = 5 * nrow(style), height = height, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_png))
   }
   
   build_and_save(dt[inconsistent == 0L], panel_pooled,      "r-distribution-consistent.png",       2.8)

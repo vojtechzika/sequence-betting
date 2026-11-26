@@ -48,7 +48,7 @@
 #   synthesis-<tr>-joint-run-length-by-class.csv          share against the run, t-based 95% CI
 #   synthesis-<tr>-joint-run-length-steps.csv             paired steps between run lengths
 # OUTPUT (data/output/figures/)
-#   synthesis-slope-distributions.png
+#   synthesis-slope-distributions.png  (+ .pdf vector copy)
 #
 # NOTES
 #   - Confidence intervals in the run-length tables are t-based over
@@ -255,6 +255,9 @@ synthesis_joint_heterogeneity <- function(cfg) {
           strip.background = element_blank(), strip.text = element_text(size = 11, face = "bold"))
   f_fig <- file.path(path_fig, "synthesis-slope-distributions.png")
   ggsave(f_fig, fig, width = 9, height = 4.5, dpi = 300);  msg("Saved: ", f_fig)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_fig), fig, width = 9, height = 4.5, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_fig))
 
   invisible(TRUE)
 }

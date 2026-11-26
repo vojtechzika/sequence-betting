@@ -69,7 +69,7 @@ synthesis_joint_table <- function(cfg) {
     "\\begin{table}[h]", "\t\\centering", "\t\\footnotesize", "\t\\setlength{\\tabcolsep}{4pt}",
     "\t{\\renewcommand{\\arraystretch}{1.3}",
     "\t\t\\begin{tabular}{lccc|ccc}", "\t\t\t\\toprule",
-    "\t\t\t& \\multicolumn{3}{c|}{FN Treatment} & \\multicolumn{3}{c}{FP Treatment} \\\\",
+    "\t\t\t& \\multicolumn{3}{c|}{FN} & \\multicolumn{3}{c}{FP} \\\\",
     "\t\t\t\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
     "\t\t\t& Slope & AME (pp) & Cohen's $h$ & Slope & AME (pp) & Cohen's $h$ \\\\",
     "\t\t\t\\midrule",

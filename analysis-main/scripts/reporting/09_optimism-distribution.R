@@ -18,7 +18,7 @@
 #   model "mpl": scored-<tr>.csv          Holt-Laury consistency flag, per treatment
 #
 # OUTPUT
-#   data/output/figures/optimism-distribution.png
+#   data/output/figures/optimism-distribution.png  (+ .pdf vector copy)
 #   data/output/csv/optimism-distribution-summary.csv
 #                               one row per sample: number of participants,
 #                               minimum, quartiles, maximum, mean and standard
@@ -98,7 +98,7 @@ optimism_distribution <- function(cfg) {
   w  <- suppressWarnings(wilcox.test(a, b, exact = FALSE))
   ks <- suppressWarnings(ks.test(a, b, exact = FALSE))
   tests <- data.table(
-    comparison = "FN full vs FP full", test = c("Wilcoxon rank-sum", "Kolmogorov-Smirnov"),
+    comparison = "FN vs FP", test = c("Wilcoxon rank-sum", "Kolmogorov-Smirnov"),
     n_fn = length(a), n_fp = length(b), mean_fn = mean(a), mean_fp = mean(b),
     statistic = c(unname(w$statistic), unname(ks$statistic)),
     p_value   = c(w$p.value, ks$p.value))
@@ -136,9 +136,9 @@ optimism_distribution <- function(cfg) {
     scale_y_continuous(name = "Share of participants", expand = expansion(mult = c(0, 0.25)),
                        labels = function(x) paste0(round(100 * x), "%")) +
     facet_grid(sample ~ ., switch = "y",
-               labeller = as_labeller(c("FN, full" = "FN Full",
-                                        "FN, confirmatory" = "FN Confirmatory",
-                                        "FP, full" = "FP Full"))) +
+               labeller = as_labeller(c("FN, full" = "FN",
+                                        "FN, confirmatory" = "FN Consistent",
+                                        "FP, full" = "FP"))) +
     theme_classic(base_size = 11) +
     theme(strip.placement = "outside", strip.background = element_blank(),
           strip.text.y.left = element_text(angle = 90, hjust = 0.5, size = 10),
@@ -148,6 +148,9 @@ optimism_distribution <- function(cfg) {
   f_png <- file.path(path_fig, "optimism-distribution.png")
   ggsave(f_png, fig, width = 7, height = 7.5, dpi = 300)
   msg("Saved: ", f_png)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_png), fig, width = 7, height = 7.5, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_png))
 
   invisible(summary_tbl)
 }

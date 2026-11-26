@@ -86,7 +86,7 @@ synthesis_heterogeneity_table <- function(cfg) {
     "% Source: synthesis-<m25|m19>-joint-tau.csv, -class-counts.csv, -dissociation.csv",
     "% Produced by: 204_synthesis-heterogeneity-table.R",
     "\\begin{table}[h]", "\t\\centering", "\t\\footnotesize", "\t\\begin{tabular}{lcc|cc}", "\t\t\\toprule",
-    paste0("\t\t\t& \\multicolumn{2}{c|}{FN Treatment ($n=", n_part[["FN"]], "$)} & \\multicolumn{2}{c}{FP Treatment ($n=", n_part[["FP"]], "$)} \\\\"),
+    paste0("\t\t\t& \\multicolumn{2}{c|}{FN ($n=", n_part[["FN"]], "$)} & \\multicolumn{2}{c}{FP ($n=", n_part[["FP"]], "$)} \\\\"),
     "\t\t\tRegressor & $\\tau$ [95\\% CrI] & $\\tau/|\\hat\\beta|$ & $\\tau$ [95\\% CrI] & $\\tau/|\\hat\\beta|$ \\\\",
     "\t\t\t\\midrule",
     "\t\t\t\\multicolumn{5}{l}{\\textit{Panel A: Participant-level heterogeneity}} \\\\",

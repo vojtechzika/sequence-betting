@@ -116,8 +116,8 @@ synthesis_costdir_variance <- function(cfg) {
                        "within-model ratio $\\sigma_{\\text{participant}}/\\sigma_{\\text{sequence}}$ and the ",
                        "participant share $\\sigma^2_{\\text{participant}}/(\\sigma^2_{\\text{participant}}+",
                        "\\sigma^2_{\\text{sequence}})$ are comparable across rows. Cells report posterior medians ",
-                       "and 95\\% credible intervals. Side choice uses the full sample; the other outcomes the ",
-                       if (conf_ok) "confirmatory" else "full", " sample."))
+                       "and 95\\% credible intervals. ",
+                       if (conf_ok) "Side choice is estimated on FN and the other outcomes on FN Consistent." else "All outcomes are estimated on FP."))
     
     out[[tr]] <- vc
   }

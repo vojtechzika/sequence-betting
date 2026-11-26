@@ -18,7 +18,7 @@
 #   model "mpl": scored-<tr>.csv          Holt-Laury consistency flag, per treatment
 #
 # OUTPUT
-#   data/output/figures/betting-task-distribution.png
+#   data/output/figures/betting-task-distribution.png  (+ .pdf vector copy)
 #   data/output/csv/betting-task-distribution-summary.csv
 #                               one row per quantity and sample: number of
 #                               observations, minimum, quartiles, maximum, mean
@@ -166,9 +166,9 @@ betting_task_distribution <- function(cfg) {
       scale_y_continuous(name = y_name, expand = expansion(mult = c(0, 0.25)),
                          labels = function(x) paste0(round(100 * x), "%")) +
       facet_grid(sample ~ ., switch = "y",
-                 labeller = as_labeller(c("FN, full" = "FN Full",
-                                          "FN, confirmatory" = "FN Confirmatory",
-                                          "FP, full" = "FP Full"))) +
+                 labeller = as_labeller(c("FN, full" = "FN",
+                                          "FN, confirmatory" = "FN Consistent",
+                                          "FP, full" = "FP"))) +
       theme_classic(base_size = 11) +
       theme(strip.placement = "outside", strip.background = element_blank(),
             strip.text.y.left = if (first) element_text(angle = 90, hjust = 0.5, size = 10)
@@ -201,6 +201,9 @@ betting_task_distribution <- function(cfg) {
   f_png <- file.path(path_fig, "betting-task-distribution.png")
   ggsave(f_png, fig, width = 13, height = 7.5, dpi = 300)
   msg("Saved: ", f_png)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_png), fig, width = 13, height = 7.5, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_png))
   
   invisible(summary_tbl)
 }

@@ -40,9 +40,9 @@ synthesis_debrief_descriptives_table <- function(cfg) {
   }, "")
 
   sh <- function(ans, sm) { r <- s[answer == ans & sample == sm]; sprintf("%d (%.0f\\%%)", r$n, 100 * r$share) }
-  q8 <- vapply(c(yes = "Yes", no = "No", unsure = "Not sure"), function(a) "", "")
+  q8 <- vapply(c(yes = "Yes", no = "No", unsure = "Unsure"), function(a) "", "")
   q8 <- vapply(names(q8), function(a) {
-    paste0("\t\t\t\\hspace{1em}", c(yes = "Yes", no = "No", unsure = "Not sure")[[a]], " & ",
+    paste0("\t\t\t\\hspace{1em}", c(yes = "Yes", no = "No", unsure = "Unsure")[[a]], " & ",
            sh(a, "m25"), " & ", sh(a, "m19"), " & ", sh(a, "all"), " & & \\\\")
   }, "")
 
@@ -51,7 +51,7 @@ synthesis_debrief_descriptives_table <- function(cfg) {
   out <- c(
     "% Source: synthesis-debrief-descriptives.csv, synthesis-debrief-used-strategy-shares.csv",
     "% Produced by: 212_synthesis-debrief-descriptives-table.R",
-    "\\begin{table}[h]", "\t\\centering", "\t\\footnotesize", "\t\\begin{tabular}{lccccc}", "\t\t\\toprule",
+    "\\begin{table}[H]", "\t\\centering", "\t\\footnotesize", "\t\\begin{tabular}{lccccc}", "\t\t\\toprule",
     "\t\t\tItem & FN & FP & All & Median & Range \\\\",
     paste0("\t\t\t$n$ & ", n("m25"), " & ", n("m19"), " & ", n("all"), " & & \\\\"),
     "\t\t\t\\midrule", rows,

@@ -394,7 +394,7 @@ synthesis_costdir_participants <- function(cfg) {
                          "with Bayesian-bootstrap weights over participants; cells report the posterior median and ",
                          "95\\% credible interval, and an asterisk denotes an interval excluding zero. Because the ",
                          "inputs come from separately estimated models, correlations are attenuated toward zero. ",
-                         if (conf_ok) "Confirmatory" else "Full", " sample."))
+                         if (conf_ok) "All estimates use FN Consistent." else "All estimates use all participants of FP."))
     }
     
     out[[tr]] <- list(pid_spearman = b_sp, pid_ols = b_ols, pid_groups = b_grp)

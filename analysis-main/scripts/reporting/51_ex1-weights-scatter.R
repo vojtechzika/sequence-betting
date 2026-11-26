@@ -26,7 +26,7 @@
 #                                               and tolerance (long format)
 #   data/output/csv/ex1-<tr>-anchor-check.csv   the two anchors at the main
 #                                               tolerance
-#   data/output/figures/ex1-weights-scatter.png
+#   data/output/figures/ex1-weights-scatter.png  (+ .pdf vector copy)
 #
 # NOTES
 #   - The first value of cfg$design$ex1$eps is the main tolerance and is the
@@ -124,6 +124,9 @@ ex1_weights_scatter <- function(cfg) {
 
   f_png <- file.path(path_fig, "ex1-weights-scatter.png")
   ggsave(f_png, p, width = 11, height = 5.5, dpi = 300);  msg("Saved: ", f_png)
+  # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+  ggsave(sub("\\.png$", ".pdf", f_png), p, width = 11, height = 5.5, device = cairo_pdf)
+  msg("Saved: ", sub("\\.png$", ".pdf", f_png))
 
   invisible(TRUE)
 }

@@ -64,9 +64,8 @@ synthesis_top_sequences_table <- function(cfg) {
     paste0("\t\t& $\\bar\\mu^h = ", gm("h"), "$ & $\\bar\\mu^b = ", gm("b"), "$ & $\\bar\\mu^a = ", gm("a"), "$ & $\\bar\\mu^c = ", gm("c"), "$ \\\\"),
     "\t\t\\midrule", body, "\t\t\\bottomrule", "\t\\end{tabular}",
     "\t\\caption{",
-    "\t\tEach cell reports the difference, in percentage points, between the posterior median for the sequence shown in the row (computed over all participants) and the corresponding grand mean for the quantity shown in the column. Grand means are computed across all participants and sequences and are reported in percent below the column labels.",
-    "\t\t\\textit{Heads share} and \\textit{Betting rate} are probabilities, whereas \\textit{Stake deviation} and \\textit{Welfare loss} are shares of the endowment.",
-    "\t\tAll quantities are estimated using data from the FN treatment. \\textit{Heads share} uses the full sample; the other three quantities use the confirmatory sample.",
+    "\t\t\\textbf{Deviations from the grand mean of the top-5 welfare-losing, Head-biased, and Tail-biased sequences.}",
+    "\t\tEach cell is the posterior median of the difference, in percentage points, between the model estimate for the sequence and the quantity's grand mean given below the column label. The models are those of the respective research questions: RQ4 for \\textit{Heads share}, RQ1 for \\textit{Betting rate} (both probabilities), RQ2 for \\textit{Stake deviation}, and RQ3 for \\textit{Welfare loss} (both shares of the endowment).",
     "\t\tAn asterisk denotes a 95\\% credible interval excluding zero.",
     "\t}", "\t\\label{tab:synthesis_sequences}", "\\end{table}")
 

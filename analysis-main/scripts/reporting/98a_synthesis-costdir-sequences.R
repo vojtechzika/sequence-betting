@@ -137,9 +137,9 @@ synthesis_costdir_sequences <- function(cfg) {
                        "(last two symbols identical) and imbalance-class indicators (reference: balanced 3--3), ",
                        "separately within each posterior draw. Cells report the posterior median of the coefficient ",
                        "(percentage points) with its 95\\% credible interval in brackets; an asterisk denotes an ",
-                       "interval excluding zero. Side bias uses the full sample; betting rate, stake deviation, and ",
-                       "welfare loss (shares of the endowment) use the ",
-                       if (conf_ok) "confirmatory" else "full", " sample. ",
+                       "interval excluding zero. ",
+                       if (conf_ok) "Side bias is estimated on FN; betting rate, stake deviation, and welfare loss (shares of the endowment) on FN Consistent. "
+                       else "All outcomes are estimated on FP; stake deviation and welfare loss are shares of the endowment. ",
                        "The 0--6 class contains only the two pure sequences."),
       label   = paste0("Tab:synthesis-features", if (tr != tr_vec[1L]) paste0("-", tr)),
       colspec = "l*{4}{c}",

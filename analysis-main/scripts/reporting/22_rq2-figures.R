@@ -20,7 +20,7 @@
 #   rq2-<tr>-<sample>-model-summary.csv     (grand mean stake deviation)
 #
 # OUTPUT
-#   data/output/figures/rq2-<tr>-<sample>-sequences-forest.png
+#   data/output/figures/rq2-<tr>-<sample>-sequences-forest.png  (+ .pdf vector copy)
 #   data/output/figures/rq2-<tr>-<sample>-participants-raincloud.png
 #   data/output/csv/rq2-<tr>-<sample>-forest-data.csv
 #
@@ -124,6 +124,9 @@ rq2_figures <- function(cfg) {
     f_forest <- file.path(path_fig, paste0(stem, "-sequences-forest.png"))
     ggsave(f_forest, p, width = 7, height = 14, dpi = 300)
     msg("Saved: ", f_forest)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_forest), p, width = 7, height = 14, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_forest))
 
     # ---- Participant raincloud ----
     p <- ggplot(pid_tbl, aes(x = mu_a_mean, y = 1)) +
@@ -155,6 +158,9 @@ rq2_figures <- function(cfg) {
     f_rain <- file.path(path_fig, paste0(stem, "-participants-raincloud.png"))
     ggsave(f_rain, p, width = 8, height = 3, dpi = 300)
     msg("Saved: ", f_rain)
+    # vector copy with embedded fonts; LaTeX prefers the PDF when both files exist
+    ggsave(sub("\\.png$", ".pdf", f_rain), p, width = 8, height = 3, device = cairo_pdf)
+    msg("Saved: ", sub("\\.png$", ".pdf", f_rain))
 
     invisible(NULL)
   }
