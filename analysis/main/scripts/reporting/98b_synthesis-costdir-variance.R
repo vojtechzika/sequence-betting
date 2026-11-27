@@ -59,6 +59,7 @@ synthesis_costdir_variance <- function(cfg) {
   
   out <- list()
   
+  var_body <- list()   # table rows by treatment
   for (tr in tr_vec) {
     
     conf_ok <- isTRUE(cfg$design$a_flags$betting_normative[[tr]])
@@ -102,24 +103,44 @@ synthesis_costdir_variance <- function(cfg) {
         paste(" &", paste(sapply(cs, `[`, 2), collapse = " & "),
               if (i < nrow(rowkeys)) "\\\\[3pt]" else "\\\\"))
     }))
+    var_body[[tr]] <- body
+    
+    out[[tr]] <- vc
+  }
+  
+  # ---- LaTeX table: one table, one panel per treatment ----
+  if (length(var_body) > 0L) {
+    tr_name <- c(m25 = "FN", m19 = "FP")
+    rows <- unlist(lapply(seq_along(var_body), function(i) {
+      tr <- names(var_body)[i]
+      c(if (i > 1L) "\\midrule",
+        paste0("\\multicolumn{5}{l}{\\emph{Panel ", LETTERS[i], ": ", tr_name[[tr]], "}} \\\\"),
+        "\\midrule", var_body[[tr]])
+    }))
+    f_tab <- file.path(path_tab, "synthesis-costdir-variance.tex")
     tl$write_tex(
-      file.path(path_tab, paste0("synthesis-", tr, "-costdir-variance.tex")),
-      caption = "Participant versus sequence heterogeneity, by outcome",
-      label   = paste0("Tab:synthesis-varcomp", if (tr != tr_vec[1L]) paste0("-", tr)),
-      colspec = "l*{4}{c}",
-      header  = " & $\\sigma_{\\text{participant}}$ & $\\sigma_{\\text{sequence}}$ & Ratio & Participant share \\\\",
-      body    = body,
-      footer  = paste("Posterior draws & \\multicolumn{4}{c}{", K, "} \\\\"),
-      note    = paste0("Standard deviations of the participant- and sequence-level random intercepts in the ",
+      f_tab,
+      caption = paste0("\\textbf{Participant versus sequence heterogeneity by outcome in FN and FP.} ",
+                       "Standard deviations of the participant- and sequence-level random intercepts in the ",
                        "selected model for each outcome (RQ1 betting, RQ3 welfare loss, RQ4 side choice), ",
                        "on each model's linear-predictor scale. Because scales differ across models, only the ",
                        "within-model ratio $\\sigma_{\\text{participant}}/\\sigma_{\\text{sequence}}$ and the ",
                        "participant share $\\sigma^2_{\\text{participant}}/(\\sigma^2_{\\text{participant}}+",
                        "\\sigma^2_{\\text{sequence}})$ are comparable across rows. Cells report posterior medians ",
-                       "and 95\\% credible intervals. ",
-                       if (conf_ok) "Side choice is estimated on FN and the other outcomes on FN Consistent." else "All outcomes are estimated on FP."))
-    
-    out[[tr]] <- vc
+                       "and 95\\% CrIs based on ", K, " posterior draws. In Panel A, side choice is estimated on FN ",
+                       "and the other outcomes on \\FNC{}; in Panel B, all outcomes are estimated on FP."),
+      label   = "Tab:synthesis-varcomp",
+      colspec = "l*{4}{c}",
+      header  = " & $\\sigma_{\\text{participant}}$ & $\\sigma_{\\text{sequence}}$ & Ratio & Participant share \\\\",
+      body    = rows,
+      footer  = NULL,
+      note    = NULL)
+    # Fix the float position, tighten spacing, and drop the rule above the bottom rule (no footer rows)
+    tx <- sub("\\begin{table}[htbp]", "\\begin{table}[H]", readLines(f_tab), fixed = TRUE)
+    tx <- append(tx, c("\\renewcommand{\\arraystretch}{0.9}", "\\setlength{\\abovecaptionskip}{4pt}"),
+                 after = which(tx == "\\footnotesize")[1L])
+    tx <- tx[-(which(tx == "\\bottomrule")[1L] - 1L)]
+    writeLines(tx, f_tab)
   }
   
   invisible(out)

@@ -105,6 +105,7 @@ synthesis_costdir_participants <- function(cfg) {
   
   out <- list()
   
+  pid_rows <- list()   # participant-table rows by treatment
   for (tr in tr_vec) {
     
     conf_ok <- isTRUE(cfg$design$a_flags$betting_normative[[tr]])
@@ -375,29 +376,52 @@ synthesis_costdir_participants <- function(cfg) {
         paste0(lab, " & \\multicolumn{4}{c}{$", tl$fmt(r$median), "$ \\; $[", tl$fmt(r$q025), ", ",
                tl$fmt(r$q975), "]$} \\\\")
       }
-      tl$write_tex(
-        file.path(path_tab, paste0("synthesis-", tr, "-costdir-pid.tex")),
-        caption = "Participant-level cue responsiveness and welfare loss",
-        label   = paste0("Tab:synthesis-costdir-pid", if (tr != tr_vec[1L]) paste0("-", tr)),
-        colspec = "l*{4}{c}",
-        header  = c(" & \\multicolumn{4}{c}{Dependent variable: $\\log \\hat\\mu^c_i$} \\\\",
-                    "\\cmidrule(lr){2-5}", " & (1) & (2) & (3) & (4) \\\\"),
-        body    = body,
-        footer  = c(rho_line("run_resp", "Spearman $\\rho$(run resp., loss)"),
-                    rho_line("imb_resp", "Spearman $\\rho$(imb. resp., loss)"),
-                    paste("Participants &", paste(rep(O$n[1], 4), collapse = " & "), "\\\\")),
-        note    = paste0("Run responsiveness is minus the participant's personal side-choice slope on the ",
-                         "signed terminal-run cue; imbalance responsiveness is the absolute personal slope on ",
-                         "signed imbalance (both from the joint synthesis model). Welfare loss $\\hat\\mu^c_i$ ",
-                         "(share of the endowment), betting rate, and side preference come from the RQ3, RQ1, and ",
-                         "RQ4 models. Each statistic is computed within each of ", K, " posterior draws, combined ",
-                         "with Bayesian-bootstrap weights over participants; cells report the posterior median and ",
-                         "95\\% credible interval, and an asterisk denotes an interval excluding zero. Because the ",
-                         "inputs come from separately estimated models, correlations are attenuated toward zero. ",
-                         if (conf_ok) "All estimates use FN Consistent." else "All estimates use all participants of FP."))
+      pid_rows[[tr]] <- c(body, "\\midrule",
+                          rho_line("run_resp", "Spearman $\\rho$(run resp., loss)"),
+                          rho_line("imb_resp", "Spearman $\\rho$(imb. resp., loss)"),
+                          paste("Participants &", paste(rep(O$n[1], 4), collapse = " & "), "\\\\"))
     }
     
     out[[tr]] <- list(pid_spearman = b_sp, pid_ols = b_ols, pid_groups = b_grp)
+  }
+  
+  # ---- LaTeX table: one table, one panel per treatment ----
+  if (length(pid_rows) > 0L) {
+    tr_name <- c(m25 = "FN (\\FNC{})", m19 = "FP")
+    rows <- unlist(lapply(seq_along(pid_rows), function(i) {
+      tr <- names(pid_rows)[i]
+      c(if (i > 1L) "\\midrule",
+        paste0("\\multicolumn{5}{l}{\\emph{Panel ", LETTERS[i], ": ", tr_name[[tr]], "}} \\\\"),
+        "\\midrule", pid_rows[[tr]])
+    }))
+    f_tab <- file.path(path_tab, "synthesis-costdir-pid.tex")
+    tl$write_tex(
+      f_tab,
+      caption = paste0("\\textbf{Participant-level cue responsiveness and welfare loss in FN and FP.} ",
+                       "Run responsiveness is minus the participant's personal side-choice slope on the ",
+                       "signed terminal-run cue; imbalance responsiveness is the absolute personal slope on ",
+                       "signed imbalance (both from the joint synthesis model). ",
+                       "Column (1) includes the two responsiveness measures only, and columns (2) to (4) add the number of bets, side preference, and the betting rate in turn. ",
+                       "Welfare loss $\\hat\\mu^c_i$ ",
+                       "(share of the endowment), betting rate, and side preference come from the RQ3, RQ1, and ",
+                       "RQ4 models. Each statistic is computed within each of ", K, " posterior draws, combined ",
+                       "with Bayesian-bootstrap weights over participants; cells report the posterior median and ",
+                       "95\\% CrI, and an asterisk denotes an interval excluding zero. Because the ",
+                       "inputs come from separately estimated models, correlations are attenuated toward zero. ",
+                       "Panel A uses \\FNC{} and Panel B all participants of FP."),
+      label   = "Tab:synthesis-costdir-pid",
+      colspec = "l*{4}{c}",
+      header  = c(" & \\multicolumn{4}{c}{Dependent variable: $\\log \\hat\\mu^c_i$} \\\\",
+                  "\\cmidrule(lr){2-5}", " & (1) & (2) & (3) & (4) \\\\"),
+      body    = rows,
+      footer  = NULL,
+      note    = NULL)
+    # Fix the float position, tighten spacing, and drop the rule above the bottom rule (no footer rows)
+    tx <- sub("\\begin{table}[htbp]", "\\begin{table}[H]", readLines(f_tab), fixed = TRUE)
+    tx <- append(tx, c("\\renewcommand{\\arraystretch}{0.9}", "\\setlength{\\abovecaptionskip}{4pt}"),
+                 after = which(tx == "\\footnotesize")[1L])
+    tx <- tx[-(which(tx == "\\bottomrule")[1L] - 1L)]
+    writeLines(tx, f_tab)
   }
   
   invisible(out)

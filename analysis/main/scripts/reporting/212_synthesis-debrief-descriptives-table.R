@@ -51,9 +51,8 @@ synthesis_debrief_descriptives_table <- function(cfg) {
   out <- c(
     "% Source: synthesis-debrief-descriptives.csv, synthesis-debrief-used-strategy-shares.csv",
     "% Produced by: 212_synthesis-debrief-descriptives-table.R",
-    "\\begin{table}[H]", "\t\\centering", "\t\\footnotesize", "\t\\begin{tabular}{lccccc}", "\t\t\\toprule",
-    "\t\t\tItem & FN & FP & All & Median & Range \\\\",
-    paste0("\t\t\t$n$ & ", n("m25"), " & ", n("m19"), " & ", n("all"), " & & \\\\"),
+    "\\begin{table}[H]", "\t\\centering", "\t\\footnotesize", "\t\\renewcommand{\\arraystretch}{0.9}", "\t\\setlength{\\abovecaptionskip}{4pt}", "\t\\begin{tabular}{lccccc}", "\t\t\\toprule",
+    paste0("\t\t\tItem & FN ($n=", n("m25"), "$) & FP ($n=", n("m19"), "$) & All ($n=", n("all"), "$) & Median & Range \\\\"),
     "\t\t\t\\midrule", rows,
     "\t\t\t\\midrule",
     "\t\t\tQ8 Used a rule or strategy & & & & & \\\\", q8,

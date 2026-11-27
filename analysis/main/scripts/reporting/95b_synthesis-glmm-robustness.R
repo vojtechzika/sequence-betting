@@ -45,6 +45,8 @@
 #   - Optimiser: bobyqa for all logit fits, with 2e5 function evaluations for
 #     the slope models
 #   - stargazer writes the table to file; its console echo is suppressed
+#   - In the stake table each standard error is moved onto the line of its
+#     coefficient after the file is written
 #   - Output files are overwritten at every run
 # ============================================================
 
@@ -55,6 +57,24 @@ synthesis_glmm_robustness <- function(cfg) {
 
   heads <- as.character(design$seq$side_labels$heads)
   tails <- as.character(design$seq$side_labels$tails)
+
+  # ---- Helper: treatment label used in captions ----
+  tr_label <- function(tr) c(m25 = "FN", m19 = "FP")[[tr]]
+
+  # ---- Helper: put each standard error on the line of its coefficient ----
+  merge_se <- function(f) {
+    tx <- readLines(f); out <- character(0); i <- 1L
+    while (i <= length(tx)) {
+      if (i < length(tx) && grepl("^\\s*& \\(-?[0-9.]+\\)", tx[i + 1L])) {
+        cut <- function(z) trimws(strsplit(sub("\\s*\\\\\\\\\\s*$", "", z), "&", fixed = TRUE)[[1L]])
+        a <- cut(tx[i]); b <- cut(tx[i + 1L])
+        out <- c(out, paste0(" ", a[1L], " & ", paste(a[-1L], b[-1L], collapse = " & "), " \\\\ "))
+        i <- i + 2L
+        if (i <= length(tx) && grepl("^[ &]+\\\\\\\\\\s*$", tx[i])) i <- i + 1L   # blank spacer row
+      } else { out <- c(out, tx[i]); i <- i + 1L }
+    }
+    writeLines(out, f)
+  }
 
   # ---- Helper: tidy a glmer/lmer fixed-effects table ----
   tidy_fixed <- function(fit, tr) {
@@ -433,7 +453,12 @@ synthesis_glmm_robustness <- function(cfg) {
           ),
           dep.var.labels = c("Bet = 1",  "Heads = 1"),
           column.labels  = c("Base", "+ Slopes", "Base", "+ Slopes"),
-          title       = paste0("Determinants of Betting and Side Choice, Base vs.\\ Participant-Slopes Specification (", tr, ")"),
+          title       = paste0("\\textbf{Mixed-effects models of betting and side choice in ", tr_label(tr), ".} ",
+                           "Logit models of the decision to bet (all trials) and of choosing heads (bets only), ",
+                           "with random intercepts for participants and sequences. The second and fourth columns add ",
+                           "uncorrelated participant random slopes on both cues. Betting is regressed on imbalance magnitude ",
+                           "and a terminal-run indicator, side choice on signed imbalance and the signed terminal run. ",
+                           "Cells show log-odds coefficients with standard errors in parentheses."),
           label       = paste0("tab:synthesis_glmm_", tr, "_m1m2"),
           notes       = "",
           notes.label = "",
@@ -481,7 +506,10 @@ synthesis_glmm_robustness <- function(cfg) {
           ),
           dep.var.labels = c("Stake (ECU)", "Stake (ECU)"),
           column.labels  = c("Base", "+ Slopes"),
-          title       = paste0("Determinants of Stake, Base vs.\\ Participant-Slopes Specification (", tr, ")"),
+          title       = paste0("\\textbf{Mixed-effects models of stake in ", tr_label(tr), ".} ",
+                           "Linear models of the stake on bets, with random intercepts for participants and sequences. ",
+                           "The second column adds uncorrelated participant random slopes on imbalance magnitude and the ",
+                           "terminal-run indicator. Cells show coefficients in ECU with standard errors in parentheses."),
           label       = paste0("tab:synthesis_glmm_", tr, "_m3"),
           notes       = "",
           notes.label = "",
@@ -489,6 +517,7 @@ synthesis_glmm_robustness <- function(cfg) {
           out         = f_tab_m3
         )
       ))
+      merge_se(f_tab_m3)
       msg("Saved: ", f_tab_m3)
     }
   }

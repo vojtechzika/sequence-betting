@@ -2,8 +2,9 @@
 # TEMPORARY: data and outputs are not committed until the final run
 # Remove this block for the final version.
 # =====================================================
-analysis-main/data/
-literature/
+analysis/main/data/
+analysis/pilot/data/models
+manuscript-private
 
 
 

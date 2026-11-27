@@ -251,7 +251,7 @@ mirror_plot_one <- function(cfg, tr, tag, quiet = TRUE) {
       name = NULL
     ) +
     labs(
-      x = "\n Side-bias Δ (percentage points)",
+      x = "\n Side-bias magnitude (absolute value of Heads-share Δ, in percentage points)",
       y = "Betting-rate Δ (percentage points) \n"
     ) +
     # theme_classic(): white background, x/y axis lines, no gridlines at

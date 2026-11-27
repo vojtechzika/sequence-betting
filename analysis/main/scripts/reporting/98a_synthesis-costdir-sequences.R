@@ -31,7 +31,7 @@
 # OUTPUT
 #   data/output/csv/synthesis-<tr>-costdir-seq-link.csv
 #   data/output/csv/synthesis-<tr>-costdir-seq-features.csv
-#   data/output/tables/synthesis-<tr>-costdir-features.tex
+#   data/output/tables/synthesis-costdir-features.tex (one table, one panel per treatment)
 #
 # NOTES
 #   - Each model is estimated separately, so the K draws (cfg$synthesis$costdir)
@@ -58,6 +58,7 @@ synthesis_costdir_sequences <- function(cfg) {
   
   out <- list()
   
+  feat_body <- list()   # table rows of the feature regressions, by treatment
   for (tr in tr_vec) {
     
     conf_ok <- isTRUE(cfg$design$a_flags$betting_normative[[tr]])
@@ -122,37 +123,58 @@ synthesis_costdir_sequences <- function(cfg) {
     # ---- LaTeX table of A2 ----
     terms  <- c("run", "imb_class2-4", "imb_class1-5", "imb_class0-6", "(Intercept)")
     labels <- c("Terminal run", "Imbalance 2--4", "Imbalance 1--5", "Imbalance 0--6",
-                "Constant (balanced, no run)")
+                "Constant")
     fmt1 <- function(x) sprintf("%.1f", ifelse(abs(x) < 0.05, 0, x))
-    body <- unlist(lapply(seq_along(terms), function(i) {
+    body <- sapply(seq_along(terms), function(i) {
       cs <- lapply(names(Y), function(y) tl$cell(a2[outcome == y & term == terms[i]], fmt1))
-      c(paste(labels[i], "&", paste(sapply(cs, `[`, 1), collapse = " & "), "\\\\"),
-        paste(" &", paste(sapply(cs, `[`, 2), collapse = " & "),
-              if (i < length(terms)) "\\\\[3pt]" else "\\\\"))
-    }))
-    tl$write_tex(
-      file.path(path_tab, paste0("synthesis-", tr, "-costdir-features.tex")),
-      caption = paste0("\\textbf{Sequence features and outcomes across the four margins.} ",
-                       "Each column regresses a sequence-level quantity on a terminal-run indicator ",
-                       "(last two symbols identical) and imbalance-class indicators (reference: balanced 3--3), ",
-                       "separately within each posterior draw. Cells report the posterior median of the coefficient ",
-                       "(percentage points) with its 95\\% credible interval in brackets; an asterisk denotes an ",
-                       "interval excluding zero. ",
-                       if (conf_ok) "Side bias is estimated on FN; betting rate, stake deviation, and welfare loss (shares of the endowment) on FN Consistent. "
-                       else "All outcomes are estimated on FP; stake deviation and welfare loss are shares of the endowment. ",
-                       "The 0--6 class contains only the two pure sequences."),
-      label   = paste0("Tab:synthesis-features", if (tr != tr_vec[1L]) paste0("-", tr)),
-      colspec = "l*{4}{c}",
-      header  = c(" & Direction & \\multicolumn{3}{c}{Engagement and welfare} \\\\",
-                  "\\cmidrule(lr){2-2}\\cmidrule(lr){3-5}",
-                  " & Side bias & Betting rate & Stake deviation & Welfare loss \\\\",
-                  " & $|\\hat\\mu^h_s-\\bar h|$ & $\\hat\\mu^b_s$ & $\\hat\\mu^a_s$ & $\\hat\\mu^c_s$ \\\\"),
-      body    = body,
-      footer  = c("Sequences & 64 & 64 & 64 & 64 \\\\",
-                  paste("Posterior draws &", paste(rep(K, 4), collapse = " & "), "\\\\")),
-      note    = NULL)
+      paste(labels[i], "&", paste(sapply(cs, function(z) paste(z[1], z[2])), collapse = " & "), "\\\\")
+    })
+    feat_body[[tr]] <- body
     
     out[[tr]] <- list(seq_link = a1, seq_features = a2)
+  }
+  
+  # ---- LaTeX table of A2: one table, one panel per treatment ----
+  if (length(feat_body) > 0L) {
+    tr_name   <- c(m25 = "FN", m19 = "FP")
+    panel_lab <- function(tr) {
+      pre <- paste0("Panel ", LETTERS[match(tr, tr_vec)], ": ", tr_name[[tr]])
+      if (isTRUE(cfg$design$a_flags$betting_normative[[tr]]))
+        paste0(pre, " for side bias and \\FNC{} for the rest")
+      else paste0(pre, " for all")
+    }
+    rows <- unlist(lapply(seq_along(feat_body), function(i) {
+      tr <- names(feat_body)[i]
+      c(if (i > 1L) "\\midrule",
+        paste0("\\multicolumn{5}{l}{\\emph{", panel_lab(tr), "}} \\\\"),
+        "\\midrule",
+        feat_body[[tr]])
+    }))
+    tl$write_tex(
+      file.path(path_tab, "synthesis-costdir-features.tex"),
+      caption = paste0("\\textbf{Effects of terminal run and imbalance on sequence-level outcomes in FN and FP.} ",
+                       "Each column regresses a sequence-level quantity on a terminal-run indicator ",
+                       "(last two symbols identical) and imbalance-class indicators, ",
+                       "separately within each posterior draw. The constant is the balanced 3--3 sequence without a terminal run. ",
+                       "Cells report the posterior median of the coefficient in~pp with its 95\\% CrI in brackets; an asterisk denotes an ",
+                       "interval excluding zero. Stake deviation and welfare loss are shares of the endowment. ",
+                       "The 0--6 class contains only the two pure sequences. ",
+                       "Estimates are based on 64 sequences and ", K, " posterior draws."),
+      label   = "Tab:synthesis-features",
+      colspec = "l*{4}{c}",
+      header  = c(" & Side bias & Betting rate & Stake deviation & Welfare loss \\\\",
+                  " & $|\\hat\\mu^h_s-\\bar h|$ & $\\hat\\mu^b_s$ & $\\hat\\mu^a_s$ & $\\hat\\mu^c_s$ \\\\"),
+      body    = rows,
+      footer  = NULL,
+      note    = NULL)
+    # Fix the float position and tighten row and column spacing
+    f_tab <- file.path(path_tab, "synthesis-costdir-features.tex")
+    tx <- sub("\\begin{table}[htbp]", "\\begin{table}[H]", readLines(f_tab), fixed = TRUE)
+    k  <- which(tx == "\\footnotesize")[1L]
+    tx <- append(tx, c("\\renewcommand{\\arraystretch}{0.95}", "\\setlength{\\abovecaptionskip}{4pt}",
+                       "\\setlength{\\tabcolsep}{3pt}"), after = k)
+    tx <- tx[-(which(tx == "\\bottomrule")[1L] - 1L)]   # no footer rows: drop the rule above the bottom rule
+    writeLines(tx, f_tab)
   }
   
   invisible(out)

@@ -344,7 +344,7 @@ synthesis_debrief_validation <- function(cfg) {
   # directly -- independent of the used_strategy/category restriction
   # in pass (2))
   # ============================================================
-  likert_items <- c("belief_independence", "reliance_on_sequence", "action_seeking",
+  likert_items <- c("belief_independence", "reliance_on_sequence", "action_seeking", "fatigue",
                     "self_risk_tolerance", "perceived_win_probability", "perceived_risk")
   
   # long format via melt -- avoids get()/dynamic-column NSE patterns entirely

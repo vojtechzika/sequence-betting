@@ -28,6 +28,10 @@
 #                               observations, minimum, quartiles, maximum, mean
 #                               and standard deviation, and the share of
 #                               observations below fast_s seconds
+#   data/output/csv/response-time-betting-correlation.csv
+#                               one row per treatment (all participants): number of
+#                               participants and the Pearson and Spearman correlation of
+#                               the mean log response time with the share of trials with a bet
 #   data/output/csv/response-time-distribution-tests.csv
 #                               one row per test of the FN and the FP treatment
 #                               (all participants): Wilcoxon rank-sum test of
@@ -122,6 +126,20 @@ response_time_distribution <- function(cfg) {
   f_csv <- file.path(path_csv, "response-time-distribution-summary.csv")
   fwrite(summary_tbl, f_csv)
   msg("Saved: ", f_csv)
+
+  # ---- Participant mean log response time and betting rate ----
+  # Pearson and Spearman correlation across participants of the mean log
+  # response time over all trials with the share of trials with a bet
+  # (all participants of FN and FP)
+  corr_tbl <- rbindlist(lapply(c("FN, full", "FP, full"), function(s) {
+    d <- trials[sample == s, .(mean_log_rt = mean(log(rt)), bet_rate = mean(bet)), by = pid]
+    data.table(sample = s, n = nrow(d),
+               pearson  = cor(d$mean_log_rt, d$bet_rate),
+               spearman = cor(d$mean_log_rt, d$bet_rate, method = "spearman"))
+  }))
+  f_cor <- file.path(path_csv, "response-time-betting-correlation.csv")
+  fwrite(corr_tbl, f_cor)
+  msg("Saved: ", f_cor)
 
   # ---- Tests: FN versus FP, all participants ----
   fn <- part[sample == "FN, full"]; fp <- part[sample == "FP, full"]

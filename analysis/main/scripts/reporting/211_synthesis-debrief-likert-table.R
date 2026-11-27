@@ -27,12 +27,13 @@ synthesis_debrief_likert_table <- function(cfg) {
 
   d <- fread(file.path(path_csv, "synthesis-debrief-likert-by-class.csv"), encoding = "UTF-8")
 
-  # Items in the order of the post-task questionnaire (Q6, boredom or tiredness, is not analyzed by class)
+  # Items in the order of the post-task questionnaire
   items <- c(perceived_win_probability  = "Q1 Expected wins in 100 rounds",
              perceived_risk             = "Q2 Riskiness of the betting",
              belief_independence        = "Q3 Belief in independence of tosses",
              reliance_on_sequence       = "Q4 Use of the six-toss history",
              action_seeking             = "Q5 Betting because acting feels better",
+             fatigue                    = "Q6 Boredom or tiredness",
              self_risk_tolerance        = "Q7 Willingness to take financial risks")
 
   specs <- list(c("imb_class", "with_imb"), c("imb_class", "uncertain"), c("imb_class", "against_imb"),
@@ -52,14 +53,13 @@ synthesis_debrief_likert_table <- function(cfg) {
   out <- c(
     "% Source: synthesis-debrief-likert-by-class.csv",
     "% Produced by: 211_synthesis-debrief-likert-table.R",
-    "\\begin{table}[H]", "\t\\centering", "\t\\footnotesize", "\t\\begin{tabular}{lccccc}", "\t\t\\toprule",
+    "\\begin{table}[H]", "\t\\centering", "\t\\footnotesize", "\t\\renewcommand{\\arraystretch}{0.9}", "\t\\setlength{\\abovecaptionskip}{4pt}", "\t\\begin{tabular}{lccccc}", "\t\t\\toprule",
     "\t\t\t& \\multicolumn{3}{c}{Imbalance class} & \\multicolumn{2}{c}{Run class} \\\\",
     "\t\t\t\\cmidrule(lr){2-4} \\cmidrule(lr){5-6}",
-    "\t\t\tItem & With & Uncertain & Against & Uncertain & Against \\\\",
-    paste0("\t\t\t$n$ & ", paste(vapply(specs, function(s) as.character(n_of(s[1], s[2])), ""), collapse = " & "), " \\\\"),
+    paste0("\t\t\t& With (", n_of(specs[[1]][1], specs[[1]][2]), ") & Uncert. (", n_of(specs[[2]][1], specs[[2]][2]), ") & Against (", n_of(specs[[3]][1], specs[[3]][2]), ") & Uncert. (", n_of(specs[[4]][1], specs[[4]][2]), ") & Against (", n_of(specs[[5]][1], specs[[5]][2]), ") \\\\"),
     "\t\t\t\\midrule", body,
     "\t\t\t\\bottomrule", "\t\t\\end{tabular}",
-    "\t\\caption{\\textbf{Closed debriefing items by slope class.} Cells show the mean and, in parentheses, the median. Item numbers and wording are those of the post-task questionnaire (Section~\\ref{App:PostTaskQuestionsEn}); items are answered on a 0 to 10 scale, except Q1, which is a number between 0 and 100. Q6 is not analyzed by class. Classes are the model-based classes of Panel~B of Table~\\ref{M-tab:synthesis-heterogeneity} (FN and FP pooled, $N=202$); the two participants with a credible run slope in the direction of the run are omitted.}",
+    "\t\\caption{", "\t\t\\footnotesize", "\t\t\\textbf{Other debriefing questions by slope class.}", "\t\tCells show the mean and, in parentheses, the median. Item numbers and wording are those of the post-task questionnaire; items are answered on a 0 to 10 scale, except Q1, which is a number between 0 and 100. Classes are the model-based slope classes of FN and FP pooled ($N=202$); the two participants with a credible run slope in the direction of the run are omitted from the run classes.", "\t}",
     "\t\\label{Tab:debrief-likert-by-class}", "\\end{table}")
 
   f <- file.path(path_tab, "debrief-likert-by-class.tex")
