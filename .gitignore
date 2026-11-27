@@ -2,15 +2,11 @@
 # TEMPORARY: data and outputs are not committed until the final run
 # Remove this block for the final version.
 # =====================================================
-analysis/main/data/
-analysis/pilot/data/models
-manuscript-private
+analysis/data/
+analysis/data-pilot/models/
+manuscript-private/
 
 
-
-# manuscript sources
-tex-main/
-tex-supplement/
 
 # =====================================================
 # Python / packaging
